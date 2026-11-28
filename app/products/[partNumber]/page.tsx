@@ -49,10 +49,13 @@ export async function generateMetadata({
 
   return {
     title: `${product.name} - ${product.partNumber} | Infinity Equipments And Spares`,
-    description: product.description || `Buy ${product.name} (${product.partNumber}) for your heavy machinery. Genuine and aftermarket spare parts available.`,
+    description:
+      product.description ||
+      `Buy ${product.name} (${product.partNumber}) for your heavy machinery. Genuine and aftermarket spare parts available.`,
     openGraph: {
       title: `${product.name} | ${product.partNumber}`,
-      description: product.description || `Check out this spare part: ${product.name}`,
+      description:
+        product.description || `Check out this spare part: ${product.name}`,
       images: [
         {
           url: ogImage,
@@ -128,9 +131,50 @@ I need quotation for:
 Part Number: ${displayPartNumbers}
 Product: ${product.name}`;
 
+  const enquiryProduct = {
+    id: product.partNumber || product.name,
+    partNumber: product.partNumber,
+    name: product.name,
+    category: product.category,
+    image: images[0],
+  };
+
+  // Compact buttons shown beside thumbnails on Mobile/Tablet
+  const mobileActionButtons = (
+    <div className="flex flex-col gap-1.5">
+      <a
+        href={`https://wa.me/919167867476?text=${encodeURIComponent(
+          whatsappMessage
+        )}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex h-8 w-full items-center justify-center rounded-lg bg-red-600 px-3 text-[12px] font-bold text-white shadow-sm transition-all hover:bg-red-700"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          width="15"
+          height="15"
+          className="mr-1.5 fill-current"
+        >
+          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" />
+        </svg>
+        Get Quote
+      </a>
+
+      <div className="flex items-center gap-1.5">
+        <div className="min-w-0 flex-1 [&_button]:!h-8 [&_button]:!w-full [&_button]:!px-2 [&_button]:!py-0 [&_button]:!text-[11px] [&_button]:whitespace-nowrap">
+          <AddToEnquiryButton product={enquiryProduct} />
+        </div>
+        <div className="flex-shrink-0 [&_button]:flex [&_button]:!h-8 [&_button]:!w-8 [&_button]:items-center [&_button]:justify-center [&_button]:!p-0 [&_svg]:h-4 [&_svg]:w-4">
+          <ShareButton productName={product.name} />
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <section className="mx-auto max-w-[1350px] px-4 py-2 sm:px-6 lg:py-3">
-      
       {/* Breadcrumbs */}
       <div className="mb-1.5 sm:mb-2 flex flex-wrap items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] font-semibold uppercase tracking-widest text-gray-500">
         <Link href="/" className="transition-colors hover:text-red-600">
@@ -146,10 +190,13 @@ Product: ${product.name}`;
 
       {/* Product Layout */}
       <div className="grid gap-2.5 lg:gap-5 lg:grid-cols-[440px_minmax(0,1fr)] xl:grid-cols-[480px_minmax(0,1fr)] xl:gap-8">
-        
         {/* Left: Gallery */}
         <div className="lg:sticky lg:top-4">
-          <ProductGallery images={images} productName={product.name} />
+          <ProductGallery
+            images={images}
+            productName={product.name}
+            mobileActions={mobileActionButtons}
+          />
         </div>
 
         {/* Right: Details */}
@@ -190,7 +237,9 @@ Product: ${product.name}`;
           {/* Machine Tags */}
           {machines.length > 0 && (
             <div className="mt-2.5 sm:mt-3">
-              <h3 className="mb-1 text-[12px] sm:text-[13px] font-bold text-gray-900">Compatible Equipment</h3>
+              <h3 className="mb-1 text-[12px] sm:text-[13px] font-bold text-gray-900">
+                Compatible Equipment
+              </h3>
               <div className="flex flex-wrap gap-1.5">
                 {machines.map((machine: string, index: number) => (
                   <span
@@ -207,7 +256,9 @@ Product: ${product.name}`;
           {/* 🌟 INTERACTIVE READ MORE / SHOW LESS DESCRIPTION 🌟 */}
           {product.description && (
             <div className="mt-2.5 sm:mt-3">
-              <h3 className="mb-1 text-[12px] sm:text-[13px] font-bold text-gray-900">Description</h3>
+              <h3 className="mb-1 text-[12px] sm:text-[13px] font-bold text-gray-900">
+                Description
+              </h3>
               <details className="group [&_summary::-webkit-details-marker]:hidden">
                 <summary className="cursor-pointer list-none">
                   {/* Collapsed 3 Lines */}
@@ -230,15 +281,15 @@ Product: ${product.name}`;
             </div>
           )}
 
-          {/* Action Buttons */}
-          <div className="mt-3 sm:mt-auto flex flex-col gap-2 border-t border-gray-100 pt-2.5 sm:flex-row sm:items-center">
+          {/* Desktop Action Buttons */}
+          <div className="hidden lg:flex mt-auto flex-row items-center gap-2 border-t border-gray-100 pt-2.5">
             <a
               href={`https://wa.me/919167867476?text=${encodeURIComponent(
                 whatsappMessage
               )}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex flex-1 sm:flex-none items-center justify-center rounded-lg bg-red-600 px-5 py-2.5 sm:py-3 text-[13px] font-bold text-white shadow-md transition-all hover:bg-red-700 hover:shadow-lg focus:ring-4 focus:ring-red-600/20"
+              className="flex items-center justify-center rounded-lg bg-red-600 px-5 py-3 text-[13px] font-bold text-white shadow-md transition-all hover:bg-red-700 hover:shadow-lg focus:ring-4 focus:ring-red-600/20"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -251,16 +302,9 @@ Product: ${product.name}`;
               </svg>
               Get Quote
             </a>
-            
+
             <div className="flex gap-2">
-              <AddToEnquiryButton product={{
-                id: product.partNumber || product.name,
-                partNumber: product.partNumber,
-                name: product.name,
-                category: product.category,
-                image: images[0]
-              }} />
-              
+              <AddToEnquiryButton product={enquiryProduct} />
               <ShareButton productName={product.name} />
             </div>
           </div>

@@ -1,16 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import Image from "next/image";
 
 interface ProductGalleryProps {
   images: string[];
   productName: string;
+  mobileActions?: ReactNode;
 }
 
 export default function ProductGallery({
   images,
   productName,
+  mobileActions,
 }: ProductGalleryProps) {
   const imageList =
     images && images.length > 0
@@ -24,7 +26,7 @@ export default function ProductGallery({
       : ["/images/products/no-image.jpg"];
 
   const [selectedImage, setSelectedImage] = useState(imageList[0]);
-  
+
   // State for the Amazon-style hover zoom
   const [isZoomed, setIsZoomed] = useState(false);
   const [mousePos, setMousePos] = useState({ x: 50, y: 50 });
@@ -51,35 +53,44 @@ export default function ProductGallery({
 
   return (
     <div className="flex flex-col-reverse gap-2.5 lg:flex-row">
-      {/* Thumbnails */}
-      <div className="flex gap-2 overflow-x-auto pb-1 lg:w-[72px] lg:flex-col lg:overflow-visible">
-        {imageList.map((image, index) => (
-          <button
-            key={index}
-            type="button"
-            onClick={() => setSelectedImage(image)}
-            className={`h-14 w-14 sm:h-16 sm:w-16 flex-shrink-0 overflow-hidden rounded-lg border-2 bg-white transition-all duration-300 ${
-              selectedImage === image
-                ? "border-red-600 shadow-md"
-                : "border-gray-200 hover:border-red-400"
-            }`}
-          >
-            <Image
-              src={image}
-              alt={`${productName} ${index + 1}`}
-              width={64}
-              height={64}
-              className="h-full w-full object-contain p-1"
-              onError={(e) => {
-                e.currentTarget.src = "/images/products/no-image.jpg";
-              }}
-            />
-          </button>
-        ))}
+      {/* Thumbnails + Mobile Action Buttons Row */}
+      <div className="flex items-center gap-2 lg:block lg:w-[72px] lg:flex-shrink-0">
+        {/* Thumbnails */}
+        <div className="flex max-w-[146px] flex-shrink-0 gap-1.5 overflow-x-auto lg:max-w-none lg:flex-col lg:gap-2 lg:overflow-visible">
+          {imageList.map((image, index) => (
+            <button
+              key={index}
+              type="button"
+              onClick={() => setSelectedImage(image)}
+              className={`h-[70px] w-[70px] lg:h-16 lg:w-16 flex-shrink-0 overflow-hidden rounded-lg border-2 bg-white transition-all duration-300 ${
+                selectedImage === image
+                  ? "border-red-600 shadow-md"
+                  : "border-gray-200 hover:border-red-400"
+              }`}
+            >
+              <Image
+                src={image}
+                alt={`${productName} ${index + 1}`}
+                width={64}
+                height={64}
+                className="h-full w-full object-contain p-1"
+                onError={(e) => {
+                  e.currentTarget.src = "/images/products/no-image.jpg";
+                }}
+              />
+            </button>
+          ))}
+        </div>
+
+        {/* Mobile/Tablet Action Buttons (beside thumbnails) */}
+        {mobileActions && (
+          <div className="min-w-0 flex-1 lg:hidden">
+            {mobileActions}
+          </div>
+        )}
       </div>
 
       {/* Main Image */}
-      {/* 🌟 FIX: Mobile height h-[300px] se kam karke h-[210px] (sm:h-[250px]) kar di gayi hai taaki extra safed space hate */}
       <div className="relative flex h-[210px] sm:h-[250px] lg:h-[470px] flex-1 items-center justify-center overflow-hidden rounded-xl border border-gray-200 bg-white">
         <span className="absolute left-3 top-3 lg:left-4 lg:top-4 z-10 rounded-md bg-red-600 px-2.5 py-0.5 lg:px-3 lg:py-1 text-[10px] lg:text-[11px] font-bold uppercase tracking-wider text-white">
           Product Image
@@ -98,7 +109,7 @@ export default function ProductGallery({
             style={{
               transformOrigin: `${mousePos.x}% ${mousePos.y}%`,
               transform: isZoomed ? "scale(2)" : undefined,
-              cursor: isZoomed ? "zoom-in" : "default"
+              cursor: isZoomed ? "zoom-in" : "default",
             }}
             onError={(e) => {
               e.currentTarget.src = "/images/products/no-image.jpg";
