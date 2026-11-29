@@ -36,6 +36,34 @@ export async function generateMetadata({
     };
   }
 
+  const mainPart = normalize(product.partNumber);
+  const name = normalize(product.name);
+  const brand = normalize(product.brand);
+
+  const brandInName =
+    brand && name.toLowerCase().includes(brand.toLowerCase());
+  const displayTitleName = brand && !brandInName ? `${brand} ${name}` : name;
+
+  const altPartNumbers = [
+    normalize(product.alternatePartNumbers1),
+    normalize(product.alternatePartNumbers2),
+    normalize(product.alternatePartNumbers3),
+  ].filter((p) => p && p !== mainPart);
+
+  const machineList = String(product.machines || "")
+    .split(",")
+    .map((m) => m.trim())
+    .filter(Boolean)
+    .slice(0, 3)
+    .join(", ");
+
+  const altPartText =
+    altPartNumbers.length > 0 ? ` (Alt: ${altPartNumbers.join(", ")})` : "";
+  const machineText = machineList ? ` for ${machineList}` : "";
+
+  const seoTitle = `${mainPart} - ${displayTitleName} | Infinity Equipments`;
+  const seoDescription = `Buy ${mainPart}${altPartText} ${displayTitleName}${machineText}. Genuine & OEM aftermarket spare parts in stock. Fast Pan-India & global dispatch. Get instant WhatsApp quote!`;
+
   const ogImage =
     product.images && Array.isArray(product.images) && product.images.length > 0
       ? product.images[0].startsWith("/")
@@ -48,20 +76,25 @@ export async function generateMetadata({
       : "/images/products/no-image.jpg";
 
   return {
-    title: `${product.name} - ${product.partNumber} | Infinity Equipments And Spares`,
-    description:
-      product.description ||
-      `Buy ${product.name} (${product.partNumber}) for your heavy machinery. Genuine and aftermarket spare parts available.`,
+    title: seoTitle,
+    description: seoDescription,
+    alternates: {
+      canonical: `https://www.infinityequipspares.com/products/${encodeURIComponent(
+        mainPart
+      )}`,
+    },
     openGraph: {
-      title: `${product.name} | ${product.partNumber}`,
-      description:
-        product.description || `Check out this spare part: ${product.name}`,
+      title: `${mainPart} | ${displayTitleName}`,
+      description: seoDescription,
+      url: `https://www.infinityequipspares.com/products/${encodeURIComponent(
+        mainPart
+      )}`,
       images: [
         {
           url: ogImage,
           width: 800,
           height: 800,
-          alt: product.name,
+          alt: `${mainPart} ${displayTitleName}`,
         },
       ],
     },
