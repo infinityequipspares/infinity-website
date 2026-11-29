@@ -18,9 +18,20 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
-  title: "Infinity Equipments And Spares",
+  metadataBase: new URL("https://www.infinityequipspares.com"),
+  title:
+    "Infinity Equipments And Spares | Boom Lift, Crane & AWP Spare Parts India",
   description:
-    "India's trusted supplier of Genuine & Aftermarket Spare Parts for Boom Lifts, Scissor Lifts, Telehandlers, Spider Lifts, Cranes and Material Handling Equipment.",
+    "India's trusted supplier of Genuine OEM & Aftermarket Spare Parts for Boom Lifts, Scissor Lifts, Telehandlers & Cranes (JLG, Genie, Dingli, XCMG, Zoomlion). Fast PAN-India & global supply.",
+  openGraph: {
+    title:
+      "Infinity Equipments And Spares | Boom Lift, Crane & AWP Spare Parts India",
+    description:
+      "Genuine OEM & Aftermarket Spare Parts for Boom Lifts, Scissor Lifts, Telehandlers, Spider Lifts, Cranes and Material Handling Equipment.",
+    url: "https://www.infinityequipspares.com",
+    siteName: "Infinity Equipments And Spares",
+    type: "website",
+  },
 };
 
 export default function RootLayout({

@@ -35,7 +35,7 @@ export default function AboutSection() {
             id="about-heading"
             className="mt-3 md:mt-4 text-[19px] sm:text-3xl md:text-4xl lg:text-[2.25rem] xl:text-[2.5rem] font-extrabold text-slate-900 leading-[1.25] tracking-tight w-full flex flex-col"
           >
-            <span>India's Trusted Supplier of OEM & Aftermarket</span>
+            <span>India's Trusted Supplier of OEM & Aftermarket{" "}</span>
             <span className="text-red-600 drop-shadow-sm mt-1">
               Aerial Work Platforms And Crane Parts
             </span>
@@ -150,7 +150,6 @@ export default function AboutSection() {
                 alt="Infinity Equipments And Spares modern warehouse facility"
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
-                priority
                 className="object-cover object-center animate-kenburns opacity-90 group-hover:opacity-100 transition-opacity duration-500"
               />
               

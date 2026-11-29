@@ -127,6 +127,8 @@ export default async function ProductPage({
 
   if (!product) notFound();
 
+  const mainPart = normalize(product.partNumber);
+
   const machines = String(product.machines || "")
     .split(",")
     .map((m) => m.trim())
@@ -157,6 +159,61 @@ export default async function ProductPage({
     .filter(Boolean);
 
   const displayPartNumbers = [...new Set(partNumbers)].join(" / ");
+
+  const absoluteImages = images.map((img: string) =>
+    img.startsWith("http")
+      ? img
+      : `https://www.infinityequipspares.com${img}`
+  );
+
+  const productUrl = `https://www.infinityequipspares.com/products/${encodeURIComponent(
+    mainPart
+  )}`;
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Home",
+            item: "https://www.infinityequipspares.com",
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Products",
+            item: "https://www.infinityequipspares.com/products",
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: mainPart,
+            item: productUrl,
+          },
+        ],
+      },
+      {
+        "@type": "ProductModel",
+        name: product.name,
+        sku: mainPart,
+        mpn: mainPart,
+        image: absoluteImages,
+        description:
+          product.description ||
+          `${product.name} (${displayPartNumbers}) spare part supplied by Infinity Equipments And Spares.`,
+        brand: {
+          "@type": "Brand",
+          name: product.brand || "Infinity Equipments And Spares",
+        },
+        category: product.category || "Heavy Equipment Spare Parts",
+        url: productUrl,
+      },
+    ],
+  };
 
   const whatsappMessage = `Hello Infinity Equipments And Spares,
 
@@ -208,6 +265,11 @@ Product: ${product.name}`;
 
   return (
     <section className="mx-auto max-w-[1350px] px-4 py-2 sm:px-6 lg:py-3">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+
       {/* Breadcrumbs */}
       <div className="mb-1.5 sm:mb-2 flex flex-wrap items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] font-semibold uppercase tracking-widest text-gray-500">
         <Link href="/" className="transition-colors hover:text-red-600">
@@ -294,12 +356,7 @@ Product: ${product.name}`;
               </h3>
               <details className="group [&_summary::-webkit-details-marker]:hidden">
                 <summary className="cursor-pointer list-none">
-                  {/* Collapsed 3 Lines */}
-                  <div className="text-[12.5px] sm:text-[13.5px] leading-relaxed text-gray-700 line-clamp-3 group-open:hidden">
-                    {product.description}
-                  </div>
-                  {/* Expanded Full Text */}
-                  <div className="text-[12.5px] sm:text-[13.5px] leading-relaxed text-gray-700 hidden group-open:block">
+                  <div className="text-[12.5px] sm:text-[13.5px] leading-relaxed text-gray-700 line-clamp-3 group-open:line-clamp-none">
                     {product.description}
                   </div>
                   {/* Toggle Triggers */}

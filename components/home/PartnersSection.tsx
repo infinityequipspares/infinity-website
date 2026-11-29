@@ -65,7 +65,8 @@ export default function PartnersSection() {
               <img 
                 key={index} 
                 src={logo} 
-                alt={`Partner ${index + 1}`} 
+                alt={`Infinity Equipments And Spares Trusted Partner ${index + 1}`} 
+                loading="lazy"
                 className="h-[60px] md:h-[110px] w-auto max-w-[200px] object-contain hover:scale-105 transition-transform duration-300 cursor-pointer transform-gpu" 
                 draggable={false}
               />
@@ -78,7 +79,8 @@ export default function PartnersSection() {
               <img 
                 key={`dup-${index}`} 
                 src={logo} 
-                alt={`Partner duplicate ${index + 1}`} 
+                alt="" 
+                loading="lazy"
                 className="h-[60px] md:h-[110px] w-auto max-w-[200px] object-contain hover:scale-105 transition-transform duration-300 cursor-pointer transform-gpu" 
                 draggable={false}
               />

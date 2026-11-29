@@ -2,6 +2,15 @@ import Link from "next/link";
 import Image from "next/image";
 import categories from "@/data/categories.json";
 
+const categoryUrlOverrides: Record<string, string> = {
+  "used-spares": "/products?category=Used+Spares",
+  "liugong-parts": "/products",
+  "jcb-parts": "/products",
+  "xcmg-parts": "/products",
+  "zoomlion-parts": "/products",
+  "sany-parts": "/products",
+};
+
 export default function CategorySection() {
   return (
     <section id="categories" className="relative bg-slate-50 pb-10 pt-4 md:py-16">
@@ -30,43 +39,52 @@ export default function CategorySection() {
               (a: any, b: any) =>
                 Number(a["Display Order"]) - Number(b["Display Order"])
             )
-            .map((category: any, index: number) => (
-              <Link
-                key={`${category["Category Slug"]}-${index}`}
-                href={`/products/category/${category["Category Slug"]}`}
-                className="group flex w-full cursor-pointer flex-col items-center justify-start"
-              >
-                
-                {/* 1. Square Image Box */}
-                <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition-all duration-300 ease-in-out group-hover:-translate-y-1 group-hover:border-red-500 group-hover:shadow-md sm:p-4">
+            .map((category: any, index: number) => {
+              const slug = String(category["Category Slug"] || "")
+                .trim()
+                .toLowerCase();
+              const href =
+                categoryUrlOverrides[slug] ||
+                `/products/category/${category["Category Slug"]}`;
+
+              return (
+                <Link
+                  key={`${category["Category Slug"]}-${index}`}
+                  href={href}
+                  className="group flex w-full cursor-pointer flex-col items-center justify-start"
+                >
                   
-                  {/* Subtle Top Accent Line on Hover */}
-                  <div className="absolute left-0 top-0 z-10 h-1 w-full bg-slate-100 transition-colors duration-300 group-hover:bg-red-600"></div>
+                  {/* 1. Square Image Box */}
+                  <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition-all duration-300 ease-in-out group-hover:-translate-y-1 group-hover:border-red-500 group-hover:shadow-md sm:p-4">
+                    
+                    {/* Subtle Top Accent Line on Hover */}
+                    <div className="absolute left-0 top-0 z-10 h-1 w-full bg-slate-100 transition-colors duration-300 group-hover:bg-red-600"></div>
 
-                  {/* Image Container */}
-                  <div className="relative flex h-full w-full items-center justify-center transition-transform duration-500 ease-out group-hover:scale-110">
-                    <Image
-                      src={`/images/categories/${category["Category Image"]}`}
-                      alt={category["Category Name"]}
-                      width={200}
-                      height={200}
-                      className="h-full w-full object-contain"
-                      draggable={false}
-                    />
+                    {/* Image Container */}
+                    <div className="relative flex h-full w-full items-center justify-center transition-transform duration-500 ease-out group-hover:scale-110">
+                      <Image
+                        src={`/images/categories/${category["Category Image"]}`}
+                        alt={category["Category Name"]}
+                        width={200}
+                        height={200}
+                        className="h-full w-full object-contain"
+                        draggable={false}
+                      />
+                    </div>
                   </div>
-                </div>
 
-                {/* 2. PREMIUM TEXT DESIGN */}
-                <div className="mt-2 flex w-full items-center justify-center px-1">
-                  <div className="inline-flex items-center justify-center rounded-md border border-slate-200 bg-white px-3.5 py-1.5 shadow-sm transition-all duration-300 ease-in-out group-hover:border-red-600 group-hover:bg-red-600 group-hover:shadow-md">
-                    <h3 className="whitespace-nowrap text-center text-[12px] font-bold text-slate-700 transition-colors duration-300 group-hover:text-white sm:text-[13px]">
-                      {category["Category Name"]}
-                    </h3>
+                  {/* 2. PREMIUM TEXT DESIGN */}
+                  <div className="mt-2 flex w-full items-center justify-center px-1">
+                    <div className="inline-flex items-center justify-center rounded-md border border-slate-200 bg-white px-3.5 py-1.5 shadow-sm transition-all duration-300 ease-in-out group-hover:border-red-600 group-hover:bg-red-600 group-hover:shadow-md">
+                      <h3 className="whitespace-nowrap text-center text-[12px] font-bold text-slate-700 transition-colors duration-300 group-hover:text-white sm:text-[13px]">
+                        {category["Category Name"]}
+                      </h3>
+                    </div>
                   </div>
-                </div>
 
-              </Link>
-            ))}
+                </Link>
+              );
+            })}
         </div>
 
       </div>

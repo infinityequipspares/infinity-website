@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Hero from "@/components/home/Hero";
 import CategorySection from "@/components/home/CategorySection";
 import BrandSection from "@/components/home/BrandsSection";
@@ -5,9 +6,15 @@ import PartnersSection from "@/components/home/PartnersSection";
 import AboutSection from "@/components/home/AboutSection";
 import WhyChooseUs from "@/components/home/WhyChooseUs";
 
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "https://www.infinityequipspares.com",
+  },
+};
+
 export default function Home() {
   return (
-    <main className="relative bg-white overflow-hidden min-h-screen">
+    <div className="relative bg-white overflow-hidden min-h-screen">
       
       <div>
         
@@ -35,6 +42,6 @@ export default function Home() {
 
       </div>
 
-    </main>
+    </div>
   );
 }
