@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
-      // Aapke purane redirects
+      // Purane redirects
       {
         source: '/machine-sales',
         destination: '/equipment-sales',
@@ -27,8 +27,40 @@ const nextConfig: NextConfig = {
         destination: '/equipment-rental/:path*',
         permanent: true,
       },
-      
-      // Naye SEO Redirects (404 errors fix karne ke liye)
+
+      // Soft 404 Fixes
+      {
+        source: '/products/category/used-spares',
+        destination: '/products?category=Used+Spares',
+        permanent: true,
+      },
+      {
+        source: '/products/category/liugong-parts',
+        destination: '/products',
+        permanent: true,
+      },
+      {
+        source: '/products/category/jcb-parts',
+        destination: '/products',
+        permanent: true,
+      },
+      {
+        source: '/products/category/xcmg-parts',
+        destination: '/products',
+        permanent: true,
+      },
+      {
+        source: '/products/category/zoomlion-parts',
+        destination: '/products',
+        permanent: true,
+      },
+      {
+        source: '/products/category/sany-parts',
+        destination: '/products',
+        permanent: true,
+      },
+
+      // 404 Fixes
       {
         source: '/&',
         destination: '/',
@@ -40,25 +72,35 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
+        source: '/category/all-products',
+        destination: '/products',
+        permanent: true,
+      },
+      {
         source: '/category',
-        destination: '/',
+        destination: '/products',
         permanent: true,
       },
       {
         source: '/category/:path*',
-        destination: '/',
+        destination: '/products',
+        permanent: true,
+      },
+      {
+        source: '/product-page/2120217-filter-high-pressure',
+        destination: '/products/2120217',
         permanent: true,
       },
       {
         source: '/product-page/:path*',
-        destination: '/',
+        destination: '/products',
         permanent: true,
       },
       {
         source: '/pricing-plans/:path*',
         destination: '/',
         permanent: true,
-      }
+      },
     ];
   },
 };
