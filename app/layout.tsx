@@ -39,12 +39,121 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const organizationJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://www.infinityequipspares.com/#organization",
+        name: "Infinity Equipments And Spares",
+        url: "https://www.infinityequipspares.com",
+        logo: {
+          "@type": "ImageObject",
+          url: "https://www.infinityequipspares.com/images/logo.webp",
+        },
+        email: "contact@infinityequipspares.com",
+        telephone: "+919167867476",
+        contactPoint: [
+          {
+            "@type": "ContactPoint",
+            telephone: "+919167867476",
+            contactType: "sales",
+            areaServed: "IN",
+            availableLanguage: ["English", "Hindi"],
+          },
+          {
+            "@type": "ContactPoint",
+            telephone: "+919167867176",
+            contactType: "customer support",
+            areaServed: "IN",
+            availableLanguage: ["English", "Hindi"],
+          },
+          {
+            "@type": "ContactPoint",
+            telephone: "+919167867472",
+            contactType: "technical support",
+            areaServed: "IN",
+            availableLanguage: ["English", "Hindi"],
+          },
+        ],
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: "507, V Times Square, Palm Beach Road, Sector-15, CBD Belapur",
+          addressLocality: "Navi Mumbai",
+          addressRegion: "Maharashtra",
+          postalCode: "400614",
+          addressCountry: "IN",
+        },
+      },
+      {
+        "@type": "HardwareStore",
+        "@id": "https://www.infinityequipspares.com/#localbusiness",
+        name: "Infinity Equipments And Spares",
+        image: "https://www.infinityequipspares.com/images/logo.webp",
+        url: "https://www.infinityequipspares.com",
+        telephone: "+919167867476",
+        email: "contact@infinityequipspares.com",
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: "507, V Times Square, Palm Beach Road, Sector-15, CBD Belapur",
+          addressLocality: "Navi Mumbai",
+          addressRegion: "Maharashtra",
+          postalCode: "400614",
+          addressCountry: "IN",
+        },
+        openingHoursSpecification: [
+          {
+            "@type": "OpeningHoursSpecification",
+            dayOfWeek: [
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Thursday",
+              "Friday",
+              "Saturday",
+            ],
+            opens: "09:30",
+            closes: "19:00",
+          },
+        ],
+        areaServed: {
+          "@type": "Country",
+          name: "India",
+        },
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://www.infinityequipspares.com/#website",
+        url: "https://www.infinityequipspares.com",
+        name: "Infinity Equipments And Spares",
+        publisher: {
+          "@id": "https://www.infinityequipspares.com/#organization",
+        },
+        potentialAction: {
+          "@type": "SearchAction",
+          target: {
+            "@type": "EntryPoint",
+            urlTemplate:
+              "https://www.infinityequipspares.com/products?search={search_term_string}",
+          },
+          "query-input": "required name=search_term_string",
+        },
+      },
+    ],
+  };
+
   return (
     <html
       lang="en"
       className={`${outfit.variable} h-full antialiased`}
     >
       <body className="min-h-screen flex flex-col bg-white font-sans">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(organizationJsonLd),
+          }}
+        />
         
         <EnquiryProvider>
 

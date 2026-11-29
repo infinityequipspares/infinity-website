@@ -1,8 +1,58 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import categories from "@/data/categories.json";
 import products from "@/data/products.json";
 import { notFound } from "next/navigation";
 import CategoryClientWrapper from "./category-client";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+
+  const category: any = categories.find(
+    (item: any) => item["Category Slug"] === slug
+  );
+
+  if (!category) {
+    return {
+      title: "Category Not Found | Infinity Equipments And Spares",
+    };
+  }
+
+  const categoryName = String(category["Category Name"] || "").trim();
+  const categoryImage = category["Category Image"]
+    ? `/images/categories/${category["Category Image"]}`
+    : "/images/logo.webp";
+
+  const canonicalUrl = `https://www.infinityequipspares.com/products/category/${encodeURIComponent(
+    slug
+  )}`;
+
+  const seoTitle = `${categoryName} Spare Parts for Boom Lifts, Cranes & AWP | Infinity Equipments`;
+  const seoDescription = `Shop genuine OEM & aftermarket ${categoryName} spare parts for JLG, Genie, Dingli, Haulotte, XCMG & Zoomlion boom lifts, scissor lifts, telehandlers & cranes. Fast PAN-India & global dispatch.`;
+
+  return {
+    title: seoTitle,
+    description: seoDescription,
+    alternates: {
+      canonical: canonicalUrl,
+    },
+    openGraph: {
+      title: seoTitle,
+      description: seoDescription,
+      url: canonicalUrl,
+      images: [
+        {
+          url: categoryImage,
+          alt: `${categoryName} Spare Parts - Infinity Equipments And Spares`,
+        },
+      ],
+    },
+  };
+}
 
 // Skeleton Loading
 function CategorySkeletonFallback() {
@@ -44,7 +94,7 @@ export default async function CategoryPage({
 }) {
   const { slug } = await params;
 
-  const category = categories.find(
+  const category: any = categories.find(
     (item: any) => item["Category Slug"] === slug
   );
 
@@ -58,12 +108,58 @@ export default async function CategoryPage({
       String(category["Category Name"]).toLowerCase()
   );
 
+  const categoryName = String(category["Category Name"] || "").trim();
+  const categoryUrl = `https://www.infinityequipspares.com/products/category/${encodeURIComponent(
+    slug
+  )}`;
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Home",
+            item: "https://www.infinityequipspares.com",
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Products",
+            item: "https://www.infinityequipspares.com/products",
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: categoryName,
+            item: categoryUrl,
+          },
+        ],
+      },
+      {
+        "@type": "CollectionPage",
+        name: `${categoryName} Spare Parts`,
+        url: categoryUrl,
+        description: `Genuine OEM & aftermarket ${categoryName} spare parts for boom lifts, scissor lifts, telehandlers and cranes supplied by Infinity Equipments And Spares.`,
+      },
+    ],
+  };
+
   return (
-    <Suspense fallback={<CategorySkeletonFallback />}>
-      <CategoryClientWrapper
-        category={category}
-        initialProducts={initialFilteredProducts}
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-    </Suspense>
+      <Suspense fallback={<CategorySkeletonFallback />}>
+        <CategoryClientWrapper
+          category={category}
+          initialProducts={initialFilteredProducts}
+        />
+      </Suspense>
+    </>
   );
 }

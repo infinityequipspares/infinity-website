@@ -1,26 +1,55 @@
-import { MetadataRoute } from 'next'
-import products from '../data/products.json' 
+import { MetadataRoute } from "next";
+import products from "../data/products.json";
+import categories from "../data/categories.json";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  // 'www.' add kar diya gaya hai
-  const baseUrl = 'https://www.infinityequipspares.com'
+  const baseUrl = "https://www.infinityequipspares.com";
+  const now = new Date();
 
-  const basePages = [
-    { url: `${baseUrl}/`, lastModified: new Date(), changeFrequency: 'daily' as const, priority: 1.0 },
-    { url: `${baseUrl}/products`, lastModified: new Date(), changeFrequency: 'daily' as const, priority: 0.8 },
-    // Purane machine wale links ko naye equipment wale links se replace kar diya hai
-    { url: `${baseUrl}/equipment-rental`, lastModified: new Date(), changeFrequency: 'weekly' as const, priority: 0.8 },
-    { url: `${baseUrl}/equipment-sales`, lastModified: new Date(), changeFrequency: 'weekly' as const, priority: 0.8 },
-    { url: `${baseUrl}/about`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.5 },
-    { url: `${baseUrl}/contact`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.5 },
-  ]
+  const excludedCategorySlugs = new Set([
+    "used-spares",
+    "liugong-parts",
+    "jcb-parts",
+    "xcmg-parts",
+    "zoomlion-parts",
+    "sany-parts",
+  ]);
 
-  const productPages = products.map((product: any) => ({
-    url: `${baseUrl}/products/${product.slug || product.partNumber}`,
-    lastModified: new Date(),
-    changeFrequency: 'weekly' as const,
-    priority: 0.7,
-  }))
+  const basePages: MetadataRoute.Sitemap = [
+    { url: `${baseUrl}/`, lastModified: now, changeFrequency: "daily", priority: 1.0 },
+    { url: `${baseUrl}/products`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
+    { url: `${baseUrl}/equipment-rental`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${baseUrl}/equipment-sales`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${baseUrl}/blog`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${baseUrl}/about`, lastModified: now, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${baseUrl}/contact`, lastModified: now, changeFrequency: "monthly", priority: 0.5 },
+  ];
 
-  return [...basePages, ...productPages]
+  const categoryPages: MetadataRoute.Sitemap = categories
+    .map((category: any) => String(category["Category Slug"] || "").trim())
+    .filter((slug: string) => slug && !excludedCategorySlugs.has(slug.toLowerCase()))
+    .map((slug: string) => ({
+      url: `${baseUrl}/products/category/${encodeURIComponent(slug)}`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.8,
+    }));
+
+  const seenParts = new Set<string>();
+  const productPages: MetadataRoute.Sitemap = [];
+
+  for (const product of products as any[]) {
+    const partKey = String(product.partNumber || product.slug || "").trim();
+    if (!partKey || seenParts.has(partKey)) continue;
+    seenParts.add(partKey);
+
+    productPages.push({
+      url: `${baseUrl}/products/${encodeURIComponent(partKey)}`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.7,
+    });
+  }
+
+  return [...basePages, ...categoryPages, ...productPages];
 }
