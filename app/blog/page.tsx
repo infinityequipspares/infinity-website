@@ -38,14 +38,12 @@ export default function BlogPage() {
               className="group border border-gray-100 rounded-2xl shadow-sm hover:shadow-[0_8px_30px_rgb(220,38,38,0.12)] hover:border-red-200 hover:-translate-y-1 transition-all duration-300 bg-white flex flex-col overflow-hidden"
             >
               {blog.image && (
-                <div className="relative overflow-hidden">
+                <div className="relative aspect-video w-full overflow-hidden bg-white border-b border-gray-100">
                   <img 
                     src={blog.image} 
                     alt={blog.title} 
-                    className="w-full h-52 object-cover border-b border-gray-50 transform group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-full object-contain transform group-hover:scale-105 transition-transform duration-500"
                   />
-                  {/* Subtle overlay effect on hover */}
-                  <div className="absolute inset-0 bg-black/5 group-hover:bg-transparent transition-colors duration-300"></div>
                 </div>
               )}
               
