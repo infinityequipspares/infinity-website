@@ -78,28 +78,91 @@ export default function RootLayout({
         ],
         address: {
           "@type": "PostalAddress",
-          streetAddress: "507, V Times Square, Palm Beach Road, Sector-15, CBD Belapur",
+          streetAddress:
+            "507, V Times Square, Palm Beach Road, Sector-15, CBD Belapur",
           addressLocality: "Navi Mumbai",
           addressRegion: "Maharashtra",
           postalCode: "400614",
           addressCountry: "IN",
         },
+        department: [
+          {
+            "@id": "https://www.infinityequipspares.com/#localbusiness",
+          },
+          {
+            "@id": "https://www.infinityequipspares.com/#delhi-branch",
+          },
+        ],
       },
       {
         "@type": "HardwareStore",
         "@id": "https://www.infinityequipspares.com/#localbusiness",
-        name: "Infinity Equipments And Spares",
+        name: "Infinity Equipments And Spares - Navi Mumbai Head Office",
         image: "https://www.infinityequipspares.com/images/logo.webp",
         url: "https://www.infinityequipspares.com",
         telephone: "+919167867476",
         email: "contact@infinityequipspares.com",
+        parentOrganization: {
+          "@id": "https://www.infinityequipspares.com/#organization",
+        },
         address: {
           "@type": "PostalAddress",
-          streetAddress: "507, V Times Square, Palm Beach Road, Sector-15, CBD Belapur",
+          streetAddress:
+            "507, V Times Square, Palm Beach Road, Sector-15, CBD Belapur",
           addressLocality: "Navi Mumbai",
           addressRegion: "Maharashtra",
           postalCode: "400614",
           addressCountry: "IN",
+        },
+        geo: {
+          "@type": "GeoCoordinates",
+          latitude: 19.0119662,
+          longitude: 73.035399,
+        },
+        openingHoursSpecification: [
+          {
+            "@type": "OpeningHoursSpecification",
+            dayOfWeek: [
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Thursday",
+              "Friday",
+              "Saturday",
+            ],
+            opens: "09:30",
+            closes: "19:00",
+          },
+        ],
+        areaServed: {
+          "@type": "Country",
+          name: "India",
+        },
+      },
+      {
+        "@type": "HardwareStore",
+        "@id": "https://www.infinityequipspares.com/#delhi-branch",
+        name: "Infinity Equipments And Spares - Delhi Branch Office",
+        image: "https://www.infinityequipspares.com/images/logo.webp",
+        url: "https://www.infinityequipspares.com/contact",
+        telephone: "+919167867476",
+        email: "contact@infinityequipspares.com",
+        parentOrganization: {
+          "@id": "https://www.infinityequipspares.com/#organization",
+        },
+        address: {
+          "@type": "PostalAddress",
+          streetAddress:
+            "Shop No-01, Ground Floor, Plot No-881, Khasra No-154, Pooth Khurd, Bawana",
+          addressLocality: "Delhi",
+          addressRegion: "Delhi",
+          postalCode: "110039",
+          addressCountry: "IN",
+        },
+        geo: {
+          "@type": "GeoCoordinates",
+          latitude: 28.765139,
+          longitude: 77.047977,
         },
         openingHoursSpecification: [
           {
@@ -143,10 +206,7 @@ export default function RootLayout({
   };
 
   return (
-    <html
-      lang="en"
-      className={`${outfit.variable} h-full antialiased`}
-    >
+    <html lang="en" className={`${outfit.variable} h-full antialiased`}>
       <body className="min-h-screen flex flex-col bg-white font-sans">
         <script
           type="application/ld+json"
@@ -154,27 +214,22 @@ export default function RootLayout({
             __html: JSON.stringify(organizationJsonLd),
           }}
         />
-        
-        <EnquiryProvider>
 
+        <EnquiryProvider>
           <ScrollToTop />
 
           <Navbar />
 
-          <main className="flex-1">
-            {children}
-          </main>
+          <main className="flex-1">{children}</main>
 
           <Footer />
 
           <FloatingWhatsApp />
 
           <EnquiryDrawer />
-
         </EnquiryProvider>
 
         <Analytics />
-
       </body>
     </html>
   );
