@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
 interface ProductGalleryProps {
@@ -25,15 +25,58 @@ export default function ProductGallery({
         })
       : ["/images/products/no-image.jpg"];
 
-  const [selectedImage, setSelectedImage] = useState(imageList[0]);
+  const hasMultipleImages = imageList.length > 1;
+
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const selectedImage = imageList[selectedIndex] || imageList[0];
 
   // State for the Amazon-style hover zoom
   const [isZoomed, setIsZoomed] = useState(false);
   const [mousePos, setMousePos] = useState({ x: 50, y: 50 });
 
+  // Mobile touch swipe tracking
+  const touchStartX = useRef<number | null>(null);
+
   useEffect(() => {
-    setSelectedImage(imageList[0]);
+    setSelectedIndex(0);
   }, [images]);
+
+  const showPrevImage = () => {
+    setSelectedIndex((prev) => (prev - 1 + imageList.length) % imageList.length);
+  };
+
+  const showNextImage = () => {
+    setSelectedIndex((prev) => (prev + 1) % imageList.length);
+  };
+
+  // Desktop keyboard Left / Right arrow navigation
+  useEffect(() => {
+    if (!hasMultipleImages) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        setSelectedIndex((prev) => (prev + 1) % imageList.length);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        setSelectedIndex((prev) => (prev - 1 + imageList.length) % imageList.length);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [hasMultipleImages, imageList.length]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLImageElement>) => {
     // Only apply on desktop (Tailwind lg breakpoint is 1024px)
@@ -51,19 +94,53 @@ export default function ProductGallery({
     setIsZoomed(false);
   };
 
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (!hasMultipleImages) return;
+    touchStartX.current = e.touches[0].clientX;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (!hasMultipleImages || touchStartX.current === null) return;
+    const diff = touchStartX.current - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 40) {
+      if (diff > 0) {
+        showNextImage();
+      } else {
+        showPrevImage();
+      }
+    }
+    touchStartX.current = null;
+  };
+
   return (
     <div className="flex flex-col-reverse gap-2.5 lg:flex-row">
       {/* Thumbnails + Mobile Action Buttons Row */}
-      <div className="flex items-center gap-2 lg:block lg:w-[72px] lg:flex-shrink-0">
+      <div
+        className={
+          hasMultipleImages
+            ? "flex flex-col gap-2.5 lg:block lg:w-[72px] lg:flex-shrink-0"
+            : "flex items-center gap-2 lg:block lg:w-[72px] lg:flex-shrink-0"
+        }
+      >
         {/* Thumbnails */}
-        <div className="flex max-w-[146px] flex-shrink-0 gap-1.5 overflow-x-auto lg:max-w-none lg:flex-col lg:gap-2 lg:overflow-visible">
+        <div
+          className={
+            hasMultipleImages
+              ? "grid w-full grid-cols-6 gap-1.5 lg:flex lg:max-w-none lg:flex-col lg:gap-2 lg:overflow-visible"
+              : "flex max-w-[146px] flex-shrink-0 gap-1.5 overflow-x-auto lg:max-w-none lg:flex-col lg:gap-2 lg:overflow-visible"
+          }
+        >
           {imageList.map((image, index) => (
             <button
               key={index}
               type="button"
-              onClick={() => setSelectedImage(image)}
-              className={`h-[70px] w-[70px] lg:h-16 lg:w-16 flex-shrink-0 overflow-hidden rounded-lg border-2 bg-white transition-all duration-300 ${
-                selectedImage === image
+              onClick={() => setSelectedIndex(index)}
+              className={`${
+                hasMultipleImages
+                  ? "aspect-square w-full lg:h-16 lg:w-16 lg:aspect-auto"
+                  : "h-[70px] w-[70px] lg:h-16 lg:w-16"
+              } flex-shrink-0 overflow-hidden rounded-lg border-2 bg-white transition-all duration-300 ${
+                selectedIndex === index
                   ? "border-red-600 shadow-md"
                   : "border-gray-200 hover:border-red-400"
               }`}
@@ -82,19 +159,79 @@ export default function ProductGallery({
           ))}
         </div>
 
-        {/* Mobile/Tablet Action Buttons (beside thumbnails) */}
+        {/* Mobile/Tablet Action Buttons */}
         {mobileActions && (
-          <div className="min-w-0 flex-1 lg:hidden">
+          <div
+            className={
+              hasMultipleImages ? "w-full lg:hidden" : "min-w-0 flex-1 lg:hidden"
+            }
+          >
             {mobileActions}
           </div>
         )}
       </div>
 
       {/* Main Image */}
-      <div className="relative flex h-[210px] sm:h-[250px] lg:h-[470px] flex-1 items-center justify-center overflow-hidden rounded-xl border border-gray-200 bg-white">
+      <div
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        className="relative flex h-[210px] sm:h-[250px] lg:h-[470px] flex-1 items-center justify-center overflow-hidden rounded-xl border border-gray-200 bg-white"
+      >
         <span className="absolute left-3 top-3 lg:left-4 lg:top-4 z-10 rounded-md bg-red-600 px-2.5 py-0.5 lg:px-3 lg:py-1 text-[10px] lg:text-[11px] font-bold uppercase tracking-wider text-white">
           Product Image
         </span>
+
+        {hasMultipleImages && (
+          <>
+            <button
+              type="button"
+              onClick={showPrevImage}
+              onMouseEnter={() => setIsZoomed(false)}
+              aria-label="Previous image"
+              className="absolute left-2.5 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-gray-200 bg-white/90 text-gray-700 shadow-sm transition-all hover:border-red-600 hover:bg-red-600 hover:text-white"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              onClick={showNextImage}
+              onMouseEnter={() => setIsZoomed(false)}
+              aria-label="Next image"
+              className="absolute right-2.5 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-gray-200 bg-white/90 text-gray-700 shadow-sm transition-all hover:border-red-600 hover:bg-red-600 hover:text-white"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </button>
+
+            <span className="absolute bottom-2.5 right-3 z-10 rounded-full bg-black/60 px-2.5 py-0.5 text-[10px] font-bold text-white">
+              {selectedIndex + 1} / {imageList.length}
+            </span>
+          </>
+        )}
 
         <div className="flex h-full w-full items-center justify-center p-3 sm:p-4">
           <Image
